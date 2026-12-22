@@ -1,8 +1,14 @@
 # DriftLedger
 
-DriftLedger is a decision intelligence workspace for software teams. It records decisions together with their assumptions, alternatives, evidence and owner, while preserving each edit as an immutable version.
+## Goal
 
-## Phase 1 features
+DriftLedger helps software teams make better decisions and preserve the reasoning behind them. It gives every important decision a durable record containing its assumptions, alternatives, evidence, ownership and history, so teams can understand not only what they chose, but why.
+
+## Vision
+
+DriftLedger aims to become a living source of truth for technical decision-making. As projects evolve, it should help teams recognize when the assumptions behind an old decision have changed, identify decisions that need review, and keep project knowledge connected, explainable and useful over time.
+
+## Core capabilities
 
 - Decision, assumption, alternative and evidence data models.
 - Versioned decision records: editing creates a new version and retains history.
@@ -11,8 +17,6 @@ DriftLedger is a decision intelligence workspace for software teams. It records 
 - SQLite schema and migration.
 - Automated validation, repository and HTTP workflow tests.
 - Local build, lint and format-check scripts.
-
-Later phases will add decision relationships, review workflows, drift detection and integrations. They are intentionally not implemented in Phase 1.
 
 ## Architecture
 
@@ -25,7 +29,7 @@ HTTP server -> Decision service -> Decision repository -> SQLite
 Browser-native HTML/CSS/ES module frontend
 ```
 
-The service validates commands before persistence. The repository owns SQL and creates immutable `decision_versions` rows inside transactions. SQLite foreign keys and indexes enforce the initial data model.
+The service validates commands before persistence. The repository owns SQL and creates immutable `decision_versions` rows inside transactions. SQLite foreign keys and indexes enforce the data model.
 
 ## Technology stack
 
@@ -46,7 +50,7 @@ git clone https://github.com/YOUR_GITHUB_USERNAME/DriftLedger.git
 cd DriftLedger
 ```
 
-No package installation is required for Phase 1. Optional configuration is available through `PORT`:
+No package installation is required. Optional configuration is available through `PORT`:
 
 ```bash
 PORT=3000 npm start
