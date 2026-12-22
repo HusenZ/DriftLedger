@@ -1,0 +1,13 @@
+import test, { beforeEach, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
+import { DecisionRepository } from '../src/repository.mjs';
+import { DecisionService } from '../src/service.mjs';
+const db = new DatabaseSync(':memory:'); db.exec(readFileSync('db/migrations/001_initial.sql', 'utf8')); const service = new DecisionService(new DecisionRepository(db));
+const payload = { title: 'Adopt an event log', context: 'We need traceability.', chosenDecision: 'Store append-only events.', ownerName: 'Ada', ownerEmail: 'ada@example.com', status: 'active', assumptions: [{ statement: 'Events stay under 10k/day.', confidence: 'medium' }], alternatives: [{ title: 'Snapshots', rationale: 'Simpler reads.', selected: false }], evidence: [{ label: 'Load test', url: '', notes: 'Pending.' }] };
+beforeEach(() => db.exec('DELETE FROM decisions'));
+after(() => db.close());
+test('creates a decision with related records', () => { const decision = service.create(payload); assert.equal(decision.currentVersion, 1); assert.equal(decision.assumptions.length, 1); assert.equal(service.list().length, 1); });
+test('updates by creating an immutable version', () => { const first = service.create(payload); const second = service.update(first.id, { ...payload, title: 'Adopt a durable event log' }); assert.equal(second.currentVersion, 2); assert.equal(second.history.length, 2); assert.equal(second.title, 'Adopt a durable event log'); });
+test('returns not found for missing decision', () => assert.throws(() => service.get('missing'), /Decision not found/));

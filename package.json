@@ -1,0 +1,16 @@
+{
+  "name": "driftledger",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Decision and assumption ledger for software teams.",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.mjs",
+    "dev": "node --watch src/server.mjs",
+    "test": "node --test",
+    "lint": "node scripts/lint.mjs",
+    "format:check": "node scripts/format-check.mjs",
+    "build": "node scripts/build.mjs"
+  },
+  "engines": { "node": ">=22.5" }
+}

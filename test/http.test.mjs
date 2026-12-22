@@ -1,0 +1,10 @@
+import test, { after } from 'node:test';
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { createApp } from '../src/server.mjs';
+const db = new DatabaseSync(':memory:'); db.exec(readFileSync('db/migrations/001_initial.sql', 'utf8')); const server = createServer(createApp({ db })); await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); }); const base = `http://127.0.0.1:${server.address().port}`;
+after(() => { server.close(); db.close(); });
+test('supports the main decision HTTP workflow', async () => { const payload = { title: 'HTTP decision', context: 'Context', chosenDecision: 'Decision', ownerName: 'Owner', assumptions: [], alternatives: [], evidence: [] }; const created = await fetch(`${base}/api/decisions`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }); assert.equal(created.status, 201); const body = await created.json(); const fetched = await fetch(`${base}/api/decisions/${body.data.id}`); assert.equal(fetched.status, 200); const list = await fetch(`${base}/api/decisions`); assert.equal((await list.json()).data.length, 1); });
+test('returns structured validation errors', async () => { const response = await fetch(`${base}/api/decisions`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) }); assert.equal(response.status, 400); assert.equal((await response.json()).error.code, 'VALIDATION_ERROR'); });
