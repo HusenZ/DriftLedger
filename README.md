@@ -108,3 +108,7 @@ src/             HTTP, service, validation, repository and database layers
 test/            Automated tests
 PLAN.md          Local-only project plan; deliberately ignored by Git
 ```
+
+## License
+
+DriftLedger is available under the [MIT License](LICENSE).
